@@ -2,25 +2,23 @@ import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import { defineConfig } from "eslint/config";
-import prettier from "eslint-plugin-prettier";
+import prettierRecommended from "eslint-plugin-prettier/recommended";
 import playwright from "eslint-plugin-playwright";
 
 export default defineConfig([
-    // === Playwright тести ===
-    {
-        files: ["tests/**/*.ts", "**/*.spec.ts"],
-        languageOptions: {
-            globals: { ...globals.node },
-        },
-        plugins: { playwright },
-        extends: ["plugin:playwright/playwright-test"],
-    },
-
-    // === Загальні JS/TS файли ===
+    // === Базові рекомендовані набори для JS/TS ===
     {
         files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
-        plugins: { js, prettier },
-        extends: ["eslint:recommended", "plugin:prettier/recommended"],
+        ...js.configs.recommended,
+    },
+    {
+        files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
+        ...prettierRecommended,
+    },
+
+    // === Кастомні правила проєкту ===
+    {
+        files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
         languageOptions: {
             globals: {
                 ...globals.browser,
@@ -33,7 +31,6 @@ export default defineConfig([
 
             /* === Базові правила стилю === */
             semi: ["error", "always"],
-            quotes: ["error", "double"],
             "no-console": "off",
             "no-unused-vars": "warn",
             "prefer-const": "warn",
@@ -55,4 +52,14 @@ export default defineConfig([
 
     // === TypeScript рекомендовані правила ===
     ...tseslint.configs.recommended,
+
+    // === Playwright тести (застосовується останнім, щоб коректно перекрити напр. no-empty-pattern) ===
+    {
+        files: ["tests/**/*.ts", "**/*.spec.ts"],
+        languageOptions: {
+            globals: { ...globals.node },
+        },
+        plugins: { playwright },
+        rules: playwright.configs["playwright-test"].rules,
+    },
 ]);

@@ -2,7 +2,7 @@ import { expect, test, request, APIRequestContext } from "@playwright/test";
 
 test.describe("Positive test - Add cars via API", () => {
     test("Add Porsche 911", async ({}, testInfo) => {
-        const { baseURL } = testInfo.project.use as any;
+        const { baseURL } = testInfo.project.use as { baseURL: string };
         const apiContext = await request.newContext({
             baseURL,
             storageState: "test-data/states/storageState.json",
@@ -41,7 +41,7 @@ test.describe("Positive test - Add cars via API", () => {
     });
 
     test("Add BMW X6", async ({}, testInfo) => {
-        const { baseURL } = testInfo.project.use as any;
+        const { baseURL } = testInfo.project.use as { baseURL: string };
         const apiContext = await request.newContext({
             baseURL,
             storageState: "test-data/states/storageState.json",
@@ -84,7 +84,7 @@ test.describe("Negative test - Add cars via API", () => {
     let baseURL: string;
 
     test.beforeAll(async ({}, testInfo) => {
-        baseURL = (testInfo.project.use as any).baseURL;
+        baseURL = (testInfo.project.use as { baseURL: string }).baseURL;
         apiContext = await request.newContext({
             baseURL,
             storageState: "test-data/states/storageState.json",
