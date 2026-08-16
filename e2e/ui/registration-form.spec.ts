@@ -9,7 +9,7 @@ test.describe("Registration Form", () => {
     test.beforeEach("Successful open Registration Form", async ({ page }) => {
         homePage = new HomePage(page);
         registrationForm = new RegistrationForm(page);
-        await homePage.open("/");
+        await homePage.open();
         await homePage.openRegistrationForm();
     });
 

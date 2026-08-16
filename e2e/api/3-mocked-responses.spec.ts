@@ -2,8 +2,8 @@ import { expect } from "@playwright/test";
 import { userActionsFixture as test } from "../../fixtures/userActions.ts";
 
 test("Page ON test", async ({ page }) => {
-    page.on("request", (request: { method: () => any; url: () => any }) => console.log(">>", request.method(), request.url()));
-    page.on("response", (response: { status: () => any; url: () => any }) => console.log("<<", response.status(), response.url()));
+    page.on("request", (request) => console.log(">>", request.method(), request.url()));
+    page.on("response", (response) => console.log("<<", response.status(), response.url()));
     await page.goto("/");
 });
 

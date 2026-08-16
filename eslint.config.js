@@ -60,6 +60,9 @@ export default defineConfig([
             globals: { ...globals.node },
         },
         plugins: { playwright },
-        rules: playwright.configs["playwright-test"].rules,
+        rules: {
+            ...playwright.configs["playwright-test"].rules,
+            "playwright/expect-expect": ["warn", { assertFunctionPatterns: ["^verify", "^check"] }],
+        },
     },
 ]);

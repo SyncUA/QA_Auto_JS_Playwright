@@ -1,11 +1,12 @@
 import { expect, test, request, APIRequestContext } from "@playwright/test";
+import { STORAGE_STATE_PATH } from "../../utils/paths.ts";
 
 test.describe("Positive test - Add cars via API", () => {
     test("Add Porsche 911", async ({}, testInfo) => {
         const { baseURL } = testInfo.project.use as { baseURL: string };
         const apiContext = await request.newContext({
             baseURL,
-            storageState: "test-data/states/storageState.json",
+            storageState: STORAGE_STATE_PATH,
         });
 
         const response = await apiContext.post("/api/cars", {
@@ -44,7 +45,7 @@ test.describe("Positive test - Add cars via API", () => {
         const { baseURL } = testInfo.project.use as { baseURL: string };
         const apiContext = await request.newContext({
             baseURL,
-            storageState: "test-data/states/storageState.json",
+            storageState: STORAGE_STATE_PATH,
         });
 
         const response = await apiContext.post("/api/cars", {
@@ -87,11 +88,11 @@ test.describe("Negative test - Add cars via API", () => {
         baseURL = (testInfo.project.use as { baseURL: string }).baseURL;
         apiContext = await request.newContext({
             baseURL,
-            storageState: "test-data/states/storageState.json",
+            storageState: STORAGE_STATE_PATH,
         });
     });
 
-    test("Add car without auth", async ({}, testInfo) => {
+    test("Add car without auth", async ({}) => {
         const apiContext = await request.newContext({
             baseURL,
         });
@@ -110,7 +111,7 @@ test.describe("Negative test - Add cars via API", () => {
         expect(body.message.toLowerCase()).toContain("not authenticated");
     });
 
-    test("Add car with invalid carBrandId", async ({}, testInfo) => {
+    test("Add car with invalid carBrandId", async ({}) => {
         const response = await apiContext.post("/api/cars", {
             data: {
                 carBrandId: 9,
@@ -125,7 +126,7 @@ test.describe("Negative test - Add cars via API", () => {
         expect(body.message.toLowerCase()).toContain("brand not found");
     });
 
-    test("Add car with invalid carModelId", async ({}, testInfo) => {
+    test("Add car with invalid carModelId", async ({}) => {
         const response = await apiContext.post("/api/cars", {
             data: {
                 carBrandId: 3,

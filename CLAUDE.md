@@ -4,7 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a Playwright + TypeScript end-to-end test suite for **Hillel Qauto** (`https://qauto2.forstudy.space/`), a training web app for a QA automation course. Tests in `e2e/` are organized by course lesson number (e.g. `24-1-Locators...`, `25-1-POM in Playwright`, `28-1-Fixtures and Storage State`, `29-1-Network & API Request`), with each lesson folder generally superseding patterns from the previous one (raw locators → POM → env vars → fixtures/storage state → API requests). When editing tests, match the pattern already used in that lesson folder rather than "fixing" it to match a later lesson's style.
+This is a Playwright + TypeScript end-to-end test suite for **Hillel Qauto** (`https://qauto2.forstudy.space/`), a training web app for a QA automation course. Tests in `e2e/` are organized by feature/domain rather than by course lesson:
+
+- `e2e/ui/` — UI element and form-validation checks (`main-page`, `registration-form`, `login-form`), driven manually via POM, no persisted state.
+- `e2e/auth/` — real registration/login/account-deletion flows using the `userActions` fixture (persists `storageState.json`).
+- `e2e/garage/` — car-management flows (`add-car.spec.ts`), driven via the `userGaragePage` fixture chain (reuses saved storage state).
+- `e2e/api/` — tests that go through `/api/*` directly instead of the UI (registration/login via API, mocked responses, cars endpoints, add/delete via API).
+
+`learning/` (outside `e2e/`, so Playwright never picks it up — `testDir` is `./e2e`) holds superseded lesson-progression versions of the same scenarios (raw locators → POM → env vars → alternate storage-state-only fixture wiring), kept for reference only. When editing a current test under `e2e/`, don't reintroduce those older patterns.
 
 ## Commands
 
@@ -29,7 +36,7 @@ npm run test:prod:chrome:cli  # single browser project, prod env
 Run a single test file or test by name directly with `npx playwright test`, e.g.:
 
 ```bash
-npx playwright test "e2e/29-1-Network & API Request/3-APIActions.spec.ts"
+npx playwright test e2e/api/cars.api.spec.ts
 npx playwright test -g "Add Porsche 911"
 ```
 
@@ -39,8 +46,8 @@ There is no separate `build`/`typecheck` script — `tsc` is used only implicitl
 
 ### Two parallel Playwright configs
 
-- **`playwright.config.ts`** — the main config used by `npm run test:*` scripts. `testMatch` only includes lesson folders `24-*` through `29-*`; `testIgnore` excludes `e2e/0-0-trash` and the fixture-based add-car spec (`.../use_fixture+use_state/7-addCarFIXTURE.spec.ts`, kept out because it depends on state from other specs).
-- **`playwright.setup.config.ts`** — variant with a `globalSetup: "./playwright.setup.ts"` that logs a test user in/registers them and writes `test-data/states/storageState.json` before tests run. Its `testMatch` is scoped to just `7-addCarFIXTURE.spec.ts`. Use this config when running tests that depend on a pre-authenticated storage state seeded by global setup, instead of the fixture-driven login in `fixtures/userActions.ts`.
+- **`playwright.config.ts`** — the main config used by `npm run test:*` scripts. `testMatch` covers all of `e2e/**/*.spec.ts`; `testIgnore` excludes `e2e/0-0-trash` and `e2e/garage/add-car.spec.ts` (kept out because it depends on state from other specs).
+- **`playwright.setup.config.ts`** — variant with a `globalSetup: "./playwright.setup.ts"` that logs a test user in/registers them and writes `test-data/states/storageState.json` before tests run. Its `testMatch` is scoped to just `e2e/garage/add-car.spec.ts`. Use this config when running tests that depend on a pre-authenticated storage state seeded by global setup, instead of the fixture-driven login in `fixtures/userActions.ts`.
 
 Both configs read `.env.dev` / `.env.prod` via a local `loadEnv()` helper (not `dotenv.config()`) and expose `baseURL`, `httpCredentials` (site-wide basic auth: `guest`/`welcome2qauto`), and a custom `testUser` (`email`/`password`) on `use`. When `VSCODE_PID` is set (i.e. running from the VS Code Playwright extension) both configs fall back to a multi-project mode (`chromium-prod` / `chromium-dev`) instead of the single `CONFIG_FILE`-selected project, since the extension doesn't set `CONFIG_FILE`.
 
@@ -63,11 +70,13 @@ Two independent fixture chains exist for different lesson patterns — don't mix
 
 ### Auth/state strategy
 
-Tests progress through several ways of getting an authenticated session, matching the lesson progression in `e2e/`:
-1. Manual UI login/registration per test (`24-*`, `25-*`, `26-*`).
-2. `userActions` fixture flows that persist `storageState.json` (`28-*/use_fixture+use_state`).
-3. Reusing a previously saved `storageState.json` directly, either via Playwright's `storageState` context option (`28-*/use_storage_state_only`, `fixtures/userGaragePage.ts`) or via `playwright.setup.ts` global setup which registers/logs in once before the whole run.
-4. API-level auth reuse — `29-*` specs create an `APIRequestContext` with `storageState: "test-data/states/storageState.json"` to call `/api/cars` etc. directly instead of driving the UI (see `4-AddCarViaAPI.spec.ts`).
+Tests use a few different ways of getting an authenticated session, depending on the folder:
+1. Manual UI login/registration per test, no persisted state (`e2e/ui/`).
+2. `userActions` fixture flows that persist `storageState.json` (`e2e/auth/`).
+3. Reusing a previously saved `storageState.json` directly, either via Playwright's `storageState` context option (`fixtures/userGaragePage.ts`, used by `e2e/garage/add-car.spec.ts`) or via `playwright.setup.ts` global setup which registers/logs in once before the whole run.
+4. API-level auth reuse — `e2e/api/` specs create an `APIRequestContext` with `storageState: "test-data/states/storageState.json"` to call `/api/cars` etc. directly instead of driving the UI (see `add-car.api.spec.ts`).
+
+Older, superseded variants of (1)-(3) — raw locators, storage-state-only wiring without the `userActions` fixture, etc. — live under `learning/` for reference; they aren't run by either config.
 
 `test-data/states/storageState.json` is git-ignored and regenerated by whichever flow runs; it is shared state across specs in a run, so most specs are order-dependent (this is also why `fullyParallel: false` and `workers: 1`).
 
