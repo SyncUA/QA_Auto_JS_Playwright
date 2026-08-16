@@ -3,6 +3,7 @@ import fs from "fs";
 import { test as base } from "@playwright/test";
 import { GaragePage } from "../pom/pages/GaragePage.ts";
 import { AddCarForm } from "../pom/forms/AddCarForm.ts";
+import { STORAGE_STATE_PATH } from "../utils/paths.ts";
 
 export const test = base.extend<{
     authPage: import("@playwright/test").Page;
@@ -10,7 +11,7 @@ export const test = base.extend<{
     addCarForm: AddCarForm;
 }>({
     authPage: async ({ browser }, use) => {
-        const statePath = path.resolve("test-data/states/storageState.json");
+        const statePath = STORAGE_STATE_PATH;
         fs.mkdirSync(path.dirname(statePath), { recursive: true });
 
         const context = await browser.newContext({ storageState: statePath });

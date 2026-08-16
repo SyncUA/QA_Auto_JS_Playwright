@@ -41,8 +41,8 @@ const baseConfig = {
     retries: process.env.CI ? 2 : 0 /* Retry on CI only */,
     workers: process.env.CI ? 1 : 1 /* Opt out of parallel tests on CI. */,
     reporter: "html" /* Reporter to use. See https://playwright.dev/docs/test-reporters */,
-    testIgnore: ["e2e/0-0-trash", "e2e/28-1-Fixtures and Storage State/use_fixture+use_state/7-addCarFIXTURE.spec.ts"],
-    testMatch: ["e2e/24-*/**/*.spec.ts", "e2e/25-*/**/*.spec.ts", "e2e/26-*/**/*.spec.ts", "e2e/27-*/**/*.spec.ts", "e2e/28-*/**/*.spec.ts", "e2e/29-*/**/*.spec.ts"],
+    testIgnore: ["e2e/0-0-trash", "e2e/garage/add-car.spec.ts"],
+    testMatch: ["e2e/**/*.spec.ts"],
 };
 
 // Визначаємо, чи задано CONFIG_FILE

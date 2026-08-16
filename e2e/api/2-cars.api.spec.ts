@@ -1,4 +1,5 @@
 import { expect, test, request } from "@playwright/test";
+import { STORAGE_STATE_PATH } from "../../utils/paths.ts";
 
 //Нижче проба тестів які не потребують якоїсь авторизаціі
 test.describe("Without authorization", () => {
@@ -8,6 +9,7 @@ test.describe("Without authorization", () => {
         console.log(`Status code: ${response.status()}`);
         console.log(body);
     });
+
     test("Get models [/api/cars/models]", async ({ request }) => {
         const response = await request.get("/api/cars/models");
         const body = await response.json();
@@ -21,6 +23,7 @@ test.describe("Without authorization", () => {
 // 1. Спосіб з витягуванням SID з Headers відповіді авторизації, і підставляння його у Cookie запиту
 test.describe("With authorization v1", () => {
     let sid: string;
+
     // тут в beforeEach ми витягуємо SID з Headers відповіді авторизаціі
     test.beforeEach("Login via API. Sid extractions", async ({ request }, testInfo) => {
         const { testUser } = testInfo.project.use as any;
@@ -35,6 +38,7 @@ test.describe("With authorization v1", () => {
         const body = await response.json();
         sid = response.headers()["set-cookie"].split(";")[0];
     });
+
     // в тестах нижче ми підставляємо SID у Cookie де треба
     test.describe("V1 - Authorized API", () => {
         test("Get cars [/api/cars]", async ({ request }) => {
@@ -75,8 +79,9 @@ test.describe("With authorization v2", () => {
         console.log("Storage state:");
         console.log(await request.storageState());
 
-        await request.storageState({ path: "test-data/states/storageState.json" }); // ось тут зберігається Storage State
+        await request.storageState({ path: STORAGE_STATE_PATH }); // ось тут зберігається Storage State
     });
+
     // в тестах нижче ми використовуємо Storage State
     test.describe("V2 - authorized API", () => {
         test("Get cars [/api/cars v2]", async ({}, testInfo) => {
@@ -85,7 +90,7 @@ test.describe("With authorization v2", () => {
             const apiContext = await request.newContext({
                 // ось тут створюється контекст з використанням Storage State зо зберігся.
                 baseURL,
-                storageState: "test-data/states/storageState.json",
+                storageState: STORAGE_STATE_PATH,
             });
 
             const response = await apiContext.get("/api/cars");

@@ -1,9 +1,10 @@
 console.log("🔥 GLOBAL SETUP STARTED");
 import fs from "fs";
 import { chromium, FullConfig, Page } from "@playwright/test";
+import { STORAGE_STATE_PATH } from "./utils/paths.ts";
 
 export default async function globalSetup(config: FullConfig) {
-    const statePath = "test-data/states/storageState.json";
+    const statePath = STORAGE_STATE_PATH;
     const configName = process.env.CONFIG_FILE || "prod";
     const project = config.projects.find((p) => p.name.includes(configName) && p.name.startsWith("chromium"));
     if (!project) throw new Error(`Project for ${configName} not found`);

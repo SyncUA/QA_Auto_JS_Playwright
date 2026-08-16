@@ -1,5 +1,6 @@
 //import { userActionsFixture as test } from "../../fixtures/userActions.ts";
 import { test } from "@playwright/test";
+import { STORAGE_STATE_PATH } from "../../utils/paths.ts";
 
 /* test("Registration user", async ({ userActions }, testInfo) => {
     const { testUser } = testInfo.project.use as any;
@@ -18,7 +19,7 @@ test("Registration user via API", async ({ request }, testInfo) => {
             repeatPassword: testUser.password,
         },
     });
-    await request.storageState({ path: "test-data/states/storageState.json" });
+    await request.storageState({ path: STORAGE_STATE_PATH });
 
     const response = registerRequest;
     const body = await response.json();
@@ -67,5 +68,5 @@ test("Login via API. Save storage state", async ({ request }, testInfo) => {
     console.log("Storage state:");
     console.log(await request.storageState());
 
-    await request.storageState({ path: "test-data/states/storageState.json" });
+    await request.storageState({ path: STORAGE_STATE_PATH });
 });

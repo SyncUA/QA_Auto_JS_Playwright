@@ -1,4 +1,5 @@
 import { pagesFixture } from "./pages.ts";
+import { STORAGE_STATE_PATH } from "../utils/paths.ts";
 
 export const userActionsFixture = pagesFixture.extend<{
     userActions: {
@@ -18,7 +19,7 @@ export const userActionsFixture = pagesFixture.extend<{
                 await pages.registrationForm.checkError(false);
 
                 await page.waitForFunction(() => document.cookie.includes("sid="));
-                await page.context().storageState({ path: "test-data/states/storageState.json" });
+                await page.context().storageState({ path: STORAGE_STATE_PATH });
             },
 
             login: async (email: string, password: string, remember?: boolean) => {
@@ -29,7 +30,7 @@ export const userActionsFixture = pagesFixture.extend<{
                 await pages.logInForm.checkError(false);
 
                 await page.waitForFunction(() => document.cookie.includes("sid="));
-                await page.context().storageState({ path: "test-data/states/storageState.json" });
+                await page.context().storageState({ path: STORAGE_STATE_PATH });
             },
 
             logout: async () => {
@@ -37,7 +38,7 @@ export const userActionsFixture = pagesFixture.extend<{
                 await pages.sidebar.clickLogOutButton();
 
                 await page.waitForFunction(() => !document.cookie.includes("sid="));
-                await page.context().storageState({ path: "test-data/states/storageState.json" });
+                await page.context().storageState({ path: STORAGE_STATE_PATH });
             },
 
             delete: async () => {
@@ -47,7 +48,7 @@ export const userActionsFixture = pagesFixture.extend<{
                 await pages.removeAccountModal.clickRemove();
 
                 await page.waitForFunction(() => !document.cookie.includes("sid="));
-                await page.context().storageState({ path: "test-data/states/storageState.json" });
+                await page.context().storageState({ path: STORAGE_STATE_PATH });
             },
         };
 

@@ -1,4 +1,5 @@
 import { expect, test, request } from "@playwright/test";
+import { STORAGE_STATE_PATH } from "../../utils/paths.ts";
 
 test.describe("Delete user via API", () => {
     test.afterAll("Clear storageState", async () => {
@@ -7,7 +8,7 @@ test.describe("Delete user via API", () => {
 
         // зберігаємо порожній state
         await apiContext.storageState({
-            path: "test-data/states/storageState.json",
+            path: STORAGE_STATE_PATH,
         });
         console.log(await apiContext.storageState());
         console.log("StorageState очищено!");
@@ -18,7 +19,7 @@ test.describe("Delete user via API", () => {
 
         const apiContext = await request.newContext({
             baseURL,
-            storageState: "test-data/states/storageState.json",
+            storageState: STORAGE_STATE_PATH,
         });
 
         const response = await apiContext.delete("/api/users");

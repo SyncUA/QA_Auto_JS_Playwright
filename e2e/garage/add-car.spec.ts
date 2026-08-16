@@ -1,4 +1,4 @@
-import { test, expect } from "../../../fixtures/userGaragePage.ts";
+import { test, expect } from "../../fixtures/userGaragePage.ts";
 
 test("Add car via fixtures", async ({ userGarage, addCarForm }) => {
     await userGarage.clickAddCarButton();

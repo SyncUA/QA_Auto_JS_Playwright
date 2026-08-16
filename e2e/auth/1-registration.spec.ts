@@ -1,4 +1,5 @@
-import { userActionsFixture as test } from "../../../fixtures/userActions.ts";
+import { userActionsFixture as test } from "../../fixtures/userActions.ts";
+import { STORAGE_STATE_PATH } from "../../utils/paths.ts";
 
 test("Registration user", async ({ userActions }, testInfo) => {
     const { testUser } = testInfo.project.use as any;
@@ -6,7 +7,7 @@ test("Registration user", async ({ userActions }, testInfo) => {
 });
 
 test.describe("Log out user", () => {
-    test.use({ storageState: "test-data/states/storageState.json" });
+    test.use({ storageState: STORAGE_STATE_PATH });
 
     test("Log out user", async ({ userActions }) => {
         await userActions.logout();
