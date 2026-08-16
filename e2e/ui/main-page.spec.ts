@@ -6,7 +6,7 @@ test.describe("Main page", () => {
 
     test.beforeEach("Successful open main page", async ({ page }) => {
         homePage = new HomePage(page);
-        await homePage.open("/");
+        await homePage.open();
     });
 
     test("Check buttons on main page", async () => {
@@ -16,9 +16,11 @@ test.describe("Main page", () => {
     test("Check social media icons", async () => {
         await homePage.verifySocialIconsVisible();
     });
+
     test("Check contacts", async () => {
         await homePage.verifyContactsVisible();
     });
+
     test("Check elements text and attributes", async () => {
         await homePage.verifyElementsTextAndAttributes();
     });

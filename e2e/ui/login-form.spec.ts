@@ -1,23 +1,22 @@
 import { test, expect } from "@playwright/test";
 import { HomePage } from "../../pom/pages/HomePage.ts";
 import { LogInForm } from "../../pom/forms/LogInForm.ts";
-import { RegistrationForm } from "../../pom/forms/RegistrationForm.ts";
 
 let homePage: HomePage;
 let logInForm: LogInForm;
-let registrationForm: RegistrationForm;
 
 test.describe("Log in form", () => {
     test.beforeEach("Successful open main page", async ({ page }) => {
         homePage = new HomePage(page);
         logInForm = new LogInForm(page);
-        registrationForm = new RegistrationForm(page);
-        await homePage.open("/");
+        await homePage.open();
         await homePage.openLogInForm();
     });
+
     test("Check log in form elements and labels", async () => {
         await logInForm.checkLogInFormElementsAndLabels();
     });
+
     test.describe("-Email field-", () => {
         test("Valid email → no errors", async () => {
             await logInForm.enterEmail("test@example.com");

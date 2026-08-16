@@ -18,7 +18,9 @@ export const userActionsFixture = pagesFixture.extend<{
                 await pages.registrationForm.clickRegistrationButton();
                 await pages.registrationForm.checkError(false);
 
-                await page.waitForFunction(() => document.cookie.includes("sid="));
+                await page.waitForFunction(() => {
+                    return document.cookie.includes("sid=");
+                });
                 await page.context().storageState({ path: STORAGE_STATE_PATH });
             },
 
@@ -29,7 +31,9 @@ export const userActionsFixture = pagesFixture.extend<{
                 await pages.logInForm.clickLogInButton();
                 await pages.logInForm.checkError(false);
 
-                await page.waitForFunction(() => document.cookie.includes("sid="));
+                await page.waitForFunction(() => {
+                    return document.cookie.includes("sid=");
+                });
                 await page.context().storageState({ path: STORAGE_STATE_PATH });
             },
 
@@ -37,7 +41,9 @@ export const userActionsFixture = pagesFixture.extend<{
                 await pages.homePage.open();
                 await pages.sidebar.clickLogOutButton();
 
-                await page.waitForFunction(() => !document.cookie.includes("sid="));
+                await page.waitForFunction(() => {
+                    return !document.cookie.includes("sid=");
+                });
                 await page.context().storageState({ path: STORAGE_STATE_PATH });
             },
 
@@ -47,7 +53,9 @@ export const userActionsFixture = pagesFixture.extend<{
                 await pages.settingsPage.removeAccount();
                 await pages.removeAccountModal.clickRemove();
 
-                await page.waitForFunction(() => !document.cookie.includes("sid="));
+                await page.waitForFunction(() => {
+                    return !document.cookie.includes("sid=");
+                });
                 await page.context().storageState({ path: STORAGE_STATE_PATH });
             },
         };

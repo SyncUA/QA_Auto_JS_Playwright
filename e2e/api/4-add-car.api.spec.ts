@@ -92,7 +92,7 @@ test.describe("Negative test - Add cars via API", () => {
         });
     });
 
-    test("Add car without auth", async ({}, testInfo) => {
+    test("Add car without auth", async ({}) => {
         const apiContext = await request.newContext({
             baseURL,
         });
@@ -111,7 +111,7 @@ test.describe("Negative test - Add cars via API", () => {
         expect(body.message.toLowerCase()).toContain("not authenticated");
     });
 
-    test("Add car with invalid carBrandId", async ({}, testInfo) => {
+    test("Add car with invalid carBrandId", async ({}) => {
         const response = await apiContext.post("/api/cars", {
             data: {
                 carBrandId: 9,
@@ -126,7 +126,7 @@ test.describe("Negative test - Add cars via API", () => {
         expect(body.message.toLowerCase()).toContain("brand not found");
     });
 
-    test("Add car with invalid carModelId", async ({}, testInfo) => {
+    test("Add car with invalid carModelId", async ({}) => {
         const response = await apiContext.post("/api/cars", {
             data: {
                 carBrandId: 3,

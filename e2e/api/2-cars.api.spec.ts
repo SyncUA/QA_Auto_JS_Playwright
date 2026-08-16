@@ -1,5 +1,6 @@
-import { expect, test, request } from "@playwright/test";
+import { test, expect, request } from "@playwright/test";
 import { STORAGE_STATE_PATH } from "../../utils/paths.ts";
+import { TestUserOptions } from "../../utils/types.ts";
 
 //Нижче проба тестів які не потребують якоїсь авторизаціі
 test.describe("Without authorization", () => {
@@ -8,6 +9,12 @@ test.describe("Without authorization", () => {
         const body = await response.json();
         console.log(`Status code: ${response.status()}`);
         console.log(body);
+
+        expect(response.status()).toBe(200);
+        expect(body.status).toBe("ok");
+        expect(Array.isArray(body.data)).toBe(true);
+        expect(body.data.length).toBeGreaterThan(0);
+        expect(body.data[0]).toHaveProperty("title");
     });
 
     test("Get models [/api/cars/models]", async ({ request }) => {
@@ -15,6 +22,12 @@ test.describe("Without authorization", () => {
         const body = await response.json();
         console.log(`Status code: ${response.status()}`);
         console.log(body);
+
+        expect(response.status()).toBe(200);
+        expect(body.status).toBe("ok");
+        expect(Array.isArray(body.data)).toBe(true);
+        expect(body.data.length).toBeGreaterThan(0);
+        expect(body.data[0]).toHaveProperty("carBrandId");
     });
 });
 // ----------------------------------
@@ -26,7 +39,7 @@ test.describe("With authorization v1", () => {
 
     // тут в beforeEach ми витягуємо SID з Headers відповіді авторизаціі
     test.beforeEach("Login via API. Sid extractions", async ({ request }, testInfo) => {
-        const { testUser } = testInfo.project.use as any;
+        const { testUser } = testInfo.project.use as TestUserOptions;
         const registerRequest = await request.post("/api/auth/signin", {
             data: {
                 email: testUser.email,
@@ -35,7 +48,6 @@ test.describe("With authorization v1", () => {
             },
         });
         const response = registerRequest;
-        const body = await response.json();
         sid = response.headers()["set-cookie"].split(";")[0];
     });
 
@@ -52,6 +64,10 @@ test.describe("With authorization v1", () => {
             console.log("______________________________________");
             console.log(response.status());
             console.log(body);
+
+            expect(response.status()).toBe(200);
+            expect(body.status).toBe("ok");
+            expect(Array.isArray(body.data)).toBe(true);
         });
     });
 });
@@ -61,7 +77,7 @@ test.describe("With authorization v1", () => {
 test.describe("With authorization v2", () => {
     // тут ми зберігаємо Storage State
     test.beforeAll("Login via API. Save storage state", async ({ request }, testInfo) => {
-        const { testUser } = testInfo.project.use as any;
+        const { testUser } = testInfo.project.use as TestUserOptions;
         const loginRequest = await request.post("/api/auth/signin", {
             data: {
                 email: testUser.email,
@@ -85,7 +101,7 @@ test.describe("With authorization v2", () => {
     // в тестах нижче ми використовуємо Storage State
     test.describe("V2 - authorized API", () => {
         test("Get cars [/api/cars v2]", async ({}, testInfo) => {
-            const { baseURL } = testInfo.project.use as any;
+            const { baseURL } = testInfo.project.use as TestUserOptions;
 
             const apiContext = await request.newContext({
                 // ось тут створюється контекст з використанням Storage State зо зберігся.
@@ -97,6 +113,10 @@ test.describe("With authorization v2", () => {
             const body = await response.json();
             console.log(body);
             console.log(response.status());
+
+            expect(response.status()).toBe(200);
+            expect(body.status).toBe("ok");
+            expect(Array.isArray(body.data)).toBe(true);
         });
     });
 });

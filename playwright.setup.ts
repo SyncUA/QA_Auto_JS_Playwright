@@ -6,10 +6,20 @@ import { STORAGE_STATE_PATH } from "./utils/paths.ts";
 export default async function globalSetup(config: FullConfig) {
     const statePath = STORAGE_STATE_PATH;
     const configName = process.env.CONFIG_FILE || "prod";
-    const project = config.projects.find((p) => p.name.includes(configName) && p.name.startsWith("chromium"));
-    if (!project) throw new Error(`Project for ${configName} not found`);
+    const project = config.projects.find((p) => {
+        return p.name.includes(configName) && p.name.startsWith("chromium");
+    });
+    if (!project) {
+        throw new Error(`Project for ${configName} not found`);
+    }
 
-    const { baseURL, testUser, httpCredentials } = project.use as any;
+    interface TestUserOptions {
+        baseURL: string;
+        httpCredentials: { username: string; password: string };
+        testUser: { email: string; password: string };
+    }
+    const { baseURL, testUser, httpCredentials } = project.use as TestUserOptions;
+
     const { email, password } = testUser;
 
     const browser = await chromium.launch({ headless: false });
@@ -70,7 +80,9 @@ export default async function globalSetup(config: FullConfig) {
     }
 
     // Чекаємо появи sid
-    await page.waitForFunction(() => document.cookie.includes("sid="));
+    await page.waitForFunction(() => {
+        return document.cookie.includes("sid=");
+    });
 
     // Зберігаємо state
     await context.storageState({ path: statePath });
